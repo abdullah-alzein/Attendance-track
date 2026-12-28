@@ -31,6 +31,8 @@ Open [AttendanceTrack](http://127.0.0.1:8085). The compiled browser assets are i
 
 Install PHP 8.2 or newer with PDO MySQL, Composer, Node.js and MySQL or MariaDB. Create an empty database named `ATTENDANCE_DB` and grant the local application account access, including migration and trigger creation. Run the following in the project directory, filling in database credentials in the new `.env` before migrating.
 
+Do not commit `.env`; it contains machine-specific keys and database credentials. Each clone should create it from `.env.example`. The `vendor` and `node_modules` directories are restored from their lock files by Composer and npm, so they are not included in the repository. The built frontend assets are included in `public/build`.
+
 ```powershell
 composer install
 Copy-Item .env.example .env
