@@ -14,7 +14,7 @@ $open=$book->allowed('write') && ($exam ? !$row->released_at : (!$entry || now()
 <div class="border-top py-3"><strong>{{ $student->full_name }}</strong> · {{ $student->university_id }}
 @if($exam && !$teaching && $book->allowed('manage')) · <a href="{{ route('academic.sheet',['exams',$student->id]) }}">Grade sheet</a>@endif
 @if($open)
-<form method="post" class="row g-2 align-items-end mt-1" action="{{ route($teaching ? 'teaching.mark' : 'academic.mark',[$book->name,$row->id,$student->id]) }}">@csrf @method('PUT')
+<form method="post" class="row g-2 align-items-end mt-1" action="{{ $teaching ? route('teaching.mark',[$book->name,$row->id,$student->id]) : ($exam ? route('academic.grade',[$row->id,$student->id]) : route('academic.mark',[$book->name,$row->id,$student->id])) }}">@csrf @method('PUT')
 @if($exam)<label class="col-sm-4">Grade out of {{ $row->max_grade }}<input class="form-control" type="number" step=".01" min="0" max="{{ $row->max_grade }}" name="grade" value="{{ $entry?->grade }}" required></label>
 @else<label class="col-sm-3">Attendance<select class="form-select" name="status" required><option value="">Select…</option>@foreach(['present','absent','late','excused'] as $status)<option @selected($entry?->status===$status)>{{ $status }}</option>@endforeach</select></label><label class="col-sm-5">Notes<input class="form-control" name="notes" maxlength="254" value="{{ $entry?->notes }}"></label>@endif
 <div class="col-auto"><button class="btn btn-outline-primary">Save entry</button></div></form>

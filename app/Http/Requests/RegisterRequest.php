@@ -5,6 +5,7 @@
 namespace App\Http\Requests;
 
 use App\Support\Register;
+use App\Models\Department;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -37,12 +38,22 @@ class RegisterRequest extends FormRequest
                 $rules[$field] = ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:'.($spec === 'image5' ? 5119 : 2047)];
             } elseif (in_array($spec, ['adult', 'student_age'])) {
                 $rules[$field][] = 'date';
-                $rules[$field][] = 'before_or_equal:'.now()->subYears($spec === 'adult' ? 18 : 17)->toDateString();
+                if ($spec === 'student_age') {
+                    $rules[$field][] = 'before:'.today()->subYearsNoOverflow(17)->toDateString();
+                } else {
+                    $rules[$field][] = 'before_or_equal:'.today()->subYearsNoOverflow(18)->toDateString();
+                    if (Department::where('module', 'lectures')->whereKey($this->integer('department_id'))->exists()) {
+                        $rules[$field][] = 'after:'.today()->subYearsNoOverflow(61)->toDateString();
+                    }
+                }
             } else {
                 foreach (explode('|', $spec) as $rule) {
                     $rules[$field][] = $rule === 'unique' ? Rule::unique($register->name, $field)->ignore($id) : $rule;
                 }
             }
+        }
+        if (isset($rules['full_name'])) {
+            $rules['full_name'][] = 'not_regex:/\p{N}/u';
         }
         if ($register->name === 'roles' && $id && $register->query()->whereKey($id)->value('level') === 'admin') {
             $rules['level'] = ['required', Rule::in(['admin'])];
@@ -52,5 +63,15 @@ class RegisterRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'full_name.not_regex' => 'Names cannot contain numbers.',
+            'course_code.regex' => 'Use uppercase letters followed by three digits, for example CS101.',
+            'birth_date.after' => 'Instructors must be 60 years old or younger.',
+            'birth_date.before' => 'Students must be older than 17.',
+        ];
     }
 }

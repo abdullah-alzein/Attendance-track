@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ExamType extends Model
 {
+    public const UPDATED_AT = null;
+
     protected $table = 'exam_types';
 
     protected $guarded = ['id'];

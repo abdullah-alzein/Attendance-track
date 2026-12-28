@@ -14,6 +14,8 @@ use App\Models\User;
 
 // Student name: __________ | University ID: __________
 
+$studyYears = 'in:1,2,3,4,5';
+
 return [
     'users' => [
         'module' => 'users', 'model' => User::class, 'label' => 'full_name',
@@ -35,12 +37,12 @@ return [
         'filters' => ['department_id', 'semester_id', 'instructor_id', 'academic_year', 'status'],
         'fields' => [
             'course_name' => 'string|min:3|max:100|unique',
-            'course_code' => 'alpha_dash|max:30|unique',
+            'course_code' => 'regex:/^[A-Z]{2,}[0-9]{3}$/D|max:30|unique',
             'credit_hours' => 'integer|between:1,6',
             'department_id' => '@departments',
             'instructor_id' => '@users',
             'semester_id' => '@semesters',
-            'academic_year' => 'integer|min:1|max:9999',
+            'academic_year' => $studyYears,
             'description' => '?string|max:499',
             'prerequisite_id' => '?@courses',
         ],
@@ -56,7 +58,7 @@ return [
             'phone' => 'digits:10',
             'email' => '?email|max:255|unique',
             'department_id' => '@departments',
-            'academic_year' => 'in:1,2,3,4',
+            'academic_year' => $studyYears,
             'photo' => 'image2',
             'user_id' => '?@users',
         ],
@@ -81,12 +83,12 @@ return [
             'exam_type_id' => '@exam_types',
             'exam_date' => 'date',
             'exam_time' => 'date_format:H:i',
-            'duration' => 'integer|min:1|max:1440',
-            'max_grade' => 'integer|between:10,100',
-            'min_grade' => 'integer|min:0|lt:max_grade',
+            'duration' => 'integer|min:1',
+            'max_grade' => 'numeric|decimal:0,2|between:10,100',
+            'min_grade' => 'numeric|decimal:0,2|gt:0|lt:max_grade',
             'section_id' => '@sections',
             'course_id' => '@courses',
-            'room' => 'string|max:100',
+            'room' => 'string|max:50',
             'lecture_id' => '?@lectures',
         ],
     ],
@@ -139,7 +141,7 @@ return [
         'module' => 'exams', 'model' => ExamType::class, 'label' => 'type_name',
         'filters' => [],
         'fields' => [
-            'type_name' => 'string|max:80|unique',
+            'type_name' => 'string|max:50|unique',
         ],
     ],
 ];

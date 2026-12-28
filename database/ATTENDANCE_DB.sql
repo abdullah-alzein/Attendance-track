@@ -134,6 +134,7 @@ CREATE TABLE `courses` (
   KEY `courses_instructor_id_foreign` (`instructor_id`),
   KEY `courses_semester_id_foreign` (`semester_id`),
   KEY `courses_prerequisite_id_foreign` (`prerequisite_id`),
+  CONSTRAINT `course_study_year` CHECK (`academic_year` BETWEEN 1 AND 5),
   CONSTRAINT `courses_department_id_foreign` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`),
   CONSTRAINT `courses_instructor_id_foreign` FOREIGN KEY (`instructor_id`) REFERENCES `users` (`id`),
   CONSTRAINT `courses_prerequisite_id_foreign` FOREIGN KEY (`prerequisite_id`) REFERENCES `courses` (`id`),
@@ -216,7 +217,7 @@ UNLOCK TABLES;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `exam_types` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `type_name` varchar(255) NOT NULL,
+  `type_name` varchar(50) NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -246,11 +247,11 @@ CREATE TABLE `exams` (
   `exam_date` date NOT NULL,
   `exam_time` time NOT NULL,
   `duration` int(10) unsigned NOT NULL,
-  `max_grade` int(10) unsigned NOT NULL,
-  `min_grade` int(10) unsigned NOT NULL,
+  `max_grade` decimal(5,2) NOT NULL,
+  `min_grade` decimal(5,2) NOT NULL,
   `section_id` bigint(20) unsigned NOT NULL,
   `course_id` bigint(20) unsigned NOT NULL,
-  `room` varchar(255) NOT NULL,
+  `room` varchar(50) NOT NULL,
   `lecture_id` bigint(20) unsigned DEFAULT NULL,
   `released_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -346,7 +347,7 @@ CREATE TABLE `grades` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `exam_id` bigint(20) unsigned NOT NULL,
   `student_id` bigint(20) unsigned NOT NULL,
-  `grade` decimal(8,2) NOT NULL,
+  `grade` decimal(5,2) NOT NULL,
   `recorded_date` date NOT NULL,
   `recorded_by` bigint(20) unsigned NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -538,7 +539,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -547,7 +548,7 @@ CREATE TABLE `migrations` (
 
 LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_12_28_000001_integrate_university',1),(5,'2026_12_28_000002_enforce_academic_ranges',2);
+INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_12_28_000001_integrate_university',1),(5,'2026_12_28_000002_enforce_academic_ranges',2),(6,'2026_12_28_184500_change_exam_grade_columns_to_decimal',3),(7,'2026_12_28_185300_limit_exam_text_fields',3),(8,'2026_12_28_190000_support_fifth_study_year',4);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -819,7 +820,7 @@ CREATE TABLE `students` (
   `phone` varchar(255) NOT NULL,
   `email` varchar(255) DEFAULT NULL,
   `department_id` bigint(20) unsigned NOT NULL,
-  `academic_year` enum('1','2','3','4') NOT NULL,
+  `academic_year` enum('1','2','3','4','5') NOT NULL,
   `photo` varchar(255) DEFAULT NULL,
   `status` enum('active','suspended','graduated') NOT NULL DEFAULT 'active',
   `user_id` bigint(20) unsigned DEFAULT NULL,

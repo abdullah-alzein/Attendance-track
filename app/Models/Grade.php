@@ -26,4 +26,9 @@ class Grade extends Model
     {
         return $this->belongsTo(User::class, 'recorded_by');
     }
+
+    public function isPassing(): bool
+    {
+        return (float) $this->grade >= (float) $this->exam->min_grade;
+    }
 }

@@ -81,7 +81,7 @@ return new class extends Migration
             $table->string('phone');
             $table->string('email')->nullable()->unique();
             $table->foreignId('department_id')->constrained('departments')->restrictOnDelete();
-            $table->enum('academic_year', ['1', '2', '3', '4']);
+            $table->enum('academic_year', ['1', '2', '3', '4', '5']);
             $table->string('photo')->nullable();
             $table->enum('status', ['active', 'suspended', 'graduated'])->default('active');
             $table->foreignId('user_id')->nullable()->unique()->constrained('users')->restrictOnDelete();

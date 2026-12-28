@@ -17,6 +17,12 @@ Route::middleware(['auth', EnsureUserSession::class])->group(function () {
     Route::get('/dashboard', [AcademicController::class, 'dashboard'])->name('dashboard');
     Route::get('/student-portal', [AcademicController::class, 'portal'])->name('student.portal');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::put('/exams/{id}/grades/{student}', [AcademicController::class, 'recordGrade'])
+        ->whereNumber('id')
+        ->whereNumber('student')
+        ->defaults('register', 'exams')
+        ->middleware(ModuleAccess::class)
+        ->name('academic.grade');
     Route::prefix('{register}')->whereIn('register', array_keys(config('registers')))->middleware(ModuleAccess::class)->group(function () {
         Route::get('/', [RegisterController::class, 'index'])->name('records.index');
         Route::get('/create', [RegisterController::class, 'form'])->name('records.create');

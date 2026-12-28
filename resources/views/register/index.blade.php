@@ -8,6 +8,19 @@
 <form id="register-search" class="panel row g-3 mx-0" action="{{ route('records.index',$book->name) }}">
 <label class="col-md-4">Search<input class="form-control" type="search" name="q" value="{{ request('q') }}"></label>
 @foreach($filters as $field)
+@if($field === $dateField)
+    <div class="col-md-6">
+        <div class="row g-2">
+            <label class="col-6">From date
+                <input class="form-control" type="date" name="date_from" value="{{ request('date_from', request($field)) }}">
+            </label>
+            <label class="col-6">To date
+                <input class="form-control" type="date" name="date_to" value="{{ request('date_to', request($field)) }}">
+            </label>
+        </div>
+    </div>
+    @continue
+@endif
 @php($spec = $book->definition['fields'][$field] ?? '')
 <label class="col-md-3">{{ str($field)->replace('_id','')->replace('_',' ')->title() }}
 @if(str_contains($spec,'@') || str_starts_with($spec,'in:') || $field==='status')
